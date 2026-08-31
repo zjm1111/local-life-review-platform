@@ -1,0 +1,69 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: hmdp
+  datasource:
+    driver-class-name: com.mysql.jdbc.Driver
+    url: ${MYSQL_URL:jdbc:mysql://127.0.0.1:3306/hmdp?useSSL=false&serverTimezone=UTC}
+    username: ${MYSQL_USERNAME:root}
+    password: ${MYSQL_PASSWORD:}
+  redis:
+    host: ${REDIS_HOST:127.0.0.1}
+    port: ${REDIS_PORT:6379}
+    password: ${REDIS_PASSWORD:}
+    lettuce:
+      pool:
+        max-active: 10
+        max-idle: 10
+        min-idle: 1
+        time-between-eviction-runs: 10s
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: hmdp-voucher-orders
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+  jackson:
+    default-property-inclusion: non_null # JSON处理时忽略非空字段
+mybatis-plus:
+  type-aliases-package: com.hmdp.entity # 别名扫描包
+logging:
+  level:
+    com.hmdp: debug
+  pattern:
+    dateformat: mm:ss.SSS
+seckill:
+  kafka:
+    topic: seckill.voucher-order
+    dlt-topic: seckill.voucher-order.DLT
+    partitions: 6
+    replication-factor: 1
+    consumer-concurrency: 4
+    max-retries: 3
+    retry-backoff-ms: 1000
+    dispatcher-batch-size: 100
+    dispatcher-lease-ms: 30000
+    dispatcher-interval-ms: 1000
+  rate-limit:
+    user-capacity: 3
+    user-refill-per-second: 0.3
+    voucher-capacity: 1000
+    voucher-refill-per-second: 100
+    key-ttl-seconds: 60
+cache:
+  null-ttl-minutes: 2
+  shop-ttl-jitter-minutes: 5
+  lock-ttl-seconds: 10
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized
